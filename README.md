@@ -104,8 +104,11 @@ This repository is MIT-licensed software. It does not implement paid plans, acco
 
 Estimate potential savings as `(current CI minutes − balanced CI minutes) × runs per month × cost per CI minute`. Compare your slowest shard before and after splitting, using your own runner pricing and workload; results depend on setup and are not guaranteed.
 
-## Contributing
+## Support development
 
+If GitHub Sponsors is enabled for my account, you can support ongoing maintenance, CI compatibility updates, and documentation at [github.com/sponsors/arifsakib01](https://github.com/sponsors/arifsakib01). Sponsorship is voluntary and does not change the MIT license or guarantee specific features or response times.
+
+## Contributing
 1. Fork the repository and create a feature branch.
 2. Install Node.js 20 and run `npm ci`.
 3. Run `npm test`, `npm run lint`, and `npm run build`.
