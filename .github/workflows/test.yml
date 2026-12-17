@@ -1,0 +1,41 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test -- --runInBand
+      - run: npm run lint
+      - run: npm run build
+      - name: Validate action manifest
+        run: node -e "const fs=require('fs');const y=require('js-yaml');const a=y.load(fs.readFileSync('action.yml','utf8'));if(a.runs.main!=='dist/index.js')process.exit(1)"
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - id: split
+        uses: ./
+        with:
+          test-glob: 'test/fixtures/jest-project/**/*.test.ts'
+          runner-count: 3
+          test-framework: jest
+          upload-timing-artifact: false
+      - name: Verify generated matrix
+        env:
+          MATRIX: ${{ steps.split.outputs.matrix }}
+          RUNNER_COUNT: ${{ steps.split.outputs.runner-count }}
+        run: |
+          node -e "const m=JSON.parse(process.env.MATRIX);const n=Number(process.env.RUNNER_COUNT);const files=m.include.flatMap(r=>r.tests);if(n!==3||m.include.length!==3||files.length!==2)process.exit(1);console.log('Action matrix verified:',n,'runners,',files.length,'tests')"

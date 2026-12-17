@@ -1,0 +1,13 @@
+{
+  "name": "vitest-test-project",
+  "version": "1.0.0",
+  "description": "Sample Vitest project for testing smart-test-splitter",
+  "scripts": {
+    "test": "vitest run",
+    "test:ci": "vitest run --pool=forks --pool-options.forks.singleFork"
+  },
+  "devDependencies": {
+    "vitest": "^1.2.0",
+    "typescript": "^5.3.3"
+  }
+}

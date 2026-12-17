@@ -1,0 +1,23 @@
+{
+  "name": "jest-test-project",
+  "version": "1.0.0",
+  "description": "Sample Jest project for testing smart-test-splitter",
+  "scripts": {
+    "test": "jest",
+    "test:ci": "jest --ci --maxWorkers=2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.11",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.3.3"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/*.test.ts"],
+    "moduleFileExtensions": ["ts", "js", "json"],
+    "transform": {
+      "^.+\\.ts$": "ts-jest"
+    }
+  }
+}

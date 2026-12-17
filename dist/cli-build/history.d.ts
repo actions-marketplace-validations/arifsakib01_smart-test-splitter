@@ -1,0 +1,10 @@
+import { GitHub } from '@actions/github/lib/utils';
+type GitHubClient = InstanceType<typeof GitHub>;
+import type { TimingData } from './splitter';
+export declare const EMA_ALPHA = 0.3;
+export declare function mergeTimingData(previous: TimingData, current: TimingData, alpha?: number): TimingData;
+export declare function loadTimingData(filePath: string): Promise<TimingData>;
+export declare function saveTimingData(filePath: string, timings: TimingData): Promise<void>;
+export declare function downloadTimingArtifact(client: GitHubClient, artifactName: string, token: string): Promise<TimingData>;
+export declare function uploadTimingArtifact(filePath: string, artifactName: string): Promise<void>;
+export {};

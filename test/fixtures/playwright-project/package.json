@@ -1,0 +1,13 @@
+{
+  "name": "playwright-test-project",
+  "version": "1.0.0",
+  "description": "Sample Playwright project for testing smart-test-splitter",
+  "scripts": {
+    "test": "playwright test",
+    "test:ci": "playwright test --workers=2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "typescript": "^5.3.3"
+  }
+}

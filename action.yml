@@ -1,0 +1,79 @@
+name: Smart Test Splitter
+author: smart-test-splitter contributors
+description: Split test files across CI runners using historical timings and LPT bin packing.
+branding:
+  icon: shuffle
+  color: blue
+inputs:
+  test-glob:
+    {
+      description: Glob used to find test files; defaults to the detected framework pattern.,
+      required: false,
+      default: '',
+    }
+  runner-count: { description: Number of regular parallel runners., required: false, default: '2' }
+  historical-data-path:
+    {
+      description: JSON timing history path,
+      read and updated on each run.,
+      required: false,
+      default: '.github/test-timings.json',
+    }
+  fail-fast:
+    {
+      description: Fail if no matching tests are found; invalid inputs always fail.,
+      required: false,
+      default: 'true',
+    }
+  test-framework: { description: Framework override or auto., required: false, default: auto }
+  flaky-tests:
+    {
+      description: Comma-separated file paths/globs isolated to one extra runner.,
+      required: false,
+      default: '',
+    }
+  min-duration-ms:
+    { description: Minimum fallback estimate in milliseconds., required: false, default: '1000' }
+  max-duration-ms:
+    { description: Maximum estimate in milliseconds., required: false, default: '600000' }
+  cache-key:
+    {
+      description: Optional cache label reserved for caller-managed caches.,
+      required: false,
+      default: '',
+    }
+  upload-timing-artifact:
+    {
+      description: Upload timing history for later workflow runs.,
+      required: false,
+      default: 'true',
+    }
+  timing-artifact-name:
+    {
+      description: Artifact name for timing history.,
+      required: false,
+      default: smart-test-splitter-timings,
+    }
+  github-token:
+    {
+      description: Optional token with actions:read permission for previous-run artifact lookup.,
+      required: false,
+      default: '',
+    }
+  new-timing-data-path:
+    {
+      description: Optional JSON measurements produced by a test reporter,
+      merged with EMA.,
+      required: false,
+      default: '',
+    }
+outputs:
+  matrix: { description: JSON matrix object with include entries (runner index and test files). }
+  runner-tests: { description: JSON array of test file arrays, one per effective runner. }
+  runner-count: { description: Number of effective runners. }
+  total-estimated-duration-ms: { description: Sum of estimated durations. }
+  max-runner-duration-ms: { description: Estimated duration of the busiest runner. }
+  timing-data-path: { description: Path to the saved timing history JSON. }
+runs:
+  using: node20
+  main: dist/index.js

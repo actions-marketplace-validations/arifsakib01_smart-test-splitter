@@ -1,0 +1,13 @@
+{
+  "name": "cypress-test-project",
+  "version": "1.0.0",
+  "description": "Sample Cypress project for testing smart-test-splitter",
+  "scripts": {
+    "test": "cypress run",
+    "test:ci": "cypress run --parallel --record"
+  },
+  "devDependencies": {
+    "cypress": "^13.6.0",
+    "typescript": "^5.3.3"
+  }
+}

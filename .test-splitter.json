@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/owner/smart-test-splitter/main/schemas/config.schema.json",
+  "testGlob": "**/*.test.{js,ts,tsx,jsx}",
+  "runnerCount": 4,
+  "framework": "auto",
+  "flakyTests": [
+    "tests/flaky.test.ts",
+    "tests/integration/flaky-integration.test.ts"
+  ],
+  "minDurationMs": 100,
+  "maxDurationMs": 300000,
+  "cacheKey": "test-timing-${{ hashFiles('**/*.test.{js,ts,tsx,jsx}') }}",
+  "historicalDataPath": ".timing/test-timing-data.json",
+  "uploadTimingArtifact": true,
+  "timingArtifactName": "test-timing-data",
+  "failFast": true
+}

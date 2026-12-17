@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "timestamp": 1700000000000,
+  "testFiles": {
+    "test/fixtures/jest-project/src/utils.test.ts": {
+      "path": "test/fixtures/jest-project/src/utils.test.ts",
+      "durationMs": 1200,
+      "sizeBytes": 1500,
+      "importCount": 5,
+      "runCount": 10,
+      "lastRun": 1700000000000,
+      "framework": "jest"
+    },
+    "test/fixtures/jest-project/src/complex.test.ts": {
+      "path": "test/fixtures/jest-project/src/complex.test.ts",
+      "durationMs": 8500,
+      "sizeBytes": 12000,
+      "importCount": 2,
+      "runCount": 10,
+      "lastRun": 1700000000000,
+      "framework": "jest"
+    }
+  },
+  "metadata": {
+    "framework": "jest",
+    "runnerCount": 4,
+    "totalDurationMs": 9700
+  }
+}

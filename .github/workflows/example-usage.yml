@@ -1,0 +1,39 @@
+name: Example usage
+on:
+  workflow_dispatch:
+  push:
+    paths: ['src/**', 'tests/**', '.github/workflows/example-usage.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run build
+      - id: split
+        uses: ./
+        with:
+          test-glob: 'tests/**/*.test.ts'
+          runner-count: 3
+          test-framework: jest
+          upload-timing-artifact: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npx jest --runInBand ${{ join(matrix.tests, ' ') }}

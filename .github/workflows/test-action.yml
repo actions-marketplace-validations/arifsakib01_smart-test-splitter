@@ -1,0 +1,201 @@
+name: Test Action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-action:
+    name: Test Smart Test Splitter Action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build action
+        run: npm run build
+
+      - name: Test action with Jest project
+        id: split-jest
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/jest-project/**/*.test.ts'
+          runner-count: 3
+          test-framework: jest
+          fail-fast: true
+
+      - name: Verify Jest split outputs
+        run: |
+          echo "Matrix: ${{ steps.split-jest.outputs.matrix }}"
+          echo "Runner count: ${{ steps.split-jest.outputs.runner-count }}"
+
+          # Verify matrix is valid JSON
+          echo "${{ steps.split-jest.outputs.matrix }}" | jq empty
+
+          # Verify we have 3 runners
+          RUNNER_COUNT=$(echo "${{ steps.split-jest.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 3
+
+          # Verify total tests
+          TOTAL_TESTS=$(echo "${{ steps.split-jest.outputs.matrix }}" | jq '[.include[].tests | length] | add')
+          test "$TOTAL_TESTS" -eq 2
+
+      - name: Test action with Vitest project
+        id: split-vitest
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/vitest-project/**/*.test.ts'
+          runner-count: 2
+          test-framework: vitest
+          fail-fast: true
+
+      - name: Verify Vitest split outputs
+        run: |
+          echo "Matrix: ${{ steps.split-vitest.outputs.matrix }}"
+
+          # Verify matrix is valid JSON
+          echo "${{ steps.split-vitest.outputs.matrix }}" | jq empty
+
+          # Verify we have 2 runners
+          RUNNER_COUNT=$(echo "${{ steps.split-vitest.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 2
+
+      - name: Test action with Playwright project
+        id: split-playwright
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/playwright-project/**/*.spec.ts'
+          runner-count: 2
+          test-framework: playwright
+          fail-fast: true
+
+      - name: Verify Playwright split outputs
+        run: |
+          echo "Matrix: ${{ steps.split-playwright.outputs.matrix }}"
+
+          # Verify matrix is valid JSON
+          echo "${{ steps.split-playwright.outputs.matrix }}" | jq empty
+
+          # Verify we have 2 runners
+          RUNNER_COUNT=$(echo "${{ steps.split-playwright.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 2
+
+      - name: Test action with Pytest project
+        id: split-pytest
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/pytest-project/**/test_*.py'
+          runner-count: 2
+          test-framework: pytest
+          fail-fast: true
+
+      - name: Verify Pytest split outputs
+        run: |
+          echo "Matrix: ${{ steps.split-pytest.outputs.matrix }}"
+
+          # Verify matrix is valid JSON
+          echo "${{ steps.split-pytest.outputs.matrix }}" | jq empty
+
+          # Verify we have 2 runners
+          RUNNER_COUNT=$(echo "${{ steps.split-pytest.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 2
+
+      - name: Test flaky test isolation
+        id: split-flaky
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/jest-project/**/*.test.ts'
+          runner-count: 3
+          test-framework: jest
+          flaky-tests: 'test/fixtures/jest-project/src/complex.test.ts'
+          fail-fast: true
+
+      - name: Verify flaky test isolation
+        run: |
+          echo "Matrix: ${{ steps.split-flaky.outputs.matrix }}"
+
+          # Flaky test should be on runner 3 (last runner)
+          FLAKY_ON_RUNNER_3=$(echo "${{ steps.split-flaky.outputs.matrix }}" | jq '.include[] | select(.runner == 3) | .tests[] | select(contains("complex.test.ts"))')
+          test -n "$FLAKY_ON_RUNNER_3"
+
+      - name: Test auto-detection
+        id: split-auto
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/jest-project/**/*.test.ts'
+          runner-count: 2
+          test-framework: auto
+          fail-fast: true
+
+      - name: Verify auto-detection works
+        run: |
+          echo "Matrix: ${{ steps.split-auto.outputs.matrix }}"
+          RUNNER_COUNT=$(echo "${{ steps.split-auto.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 2
+
+      - name: Test with historical data
+        id: split-history
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: 'test/fixtures/jest-project/**/*.test.ts'
+          runner-count: 2
+          test-framework: jest
+          historical-data-path: 'test/fixtures/jest-project/test-timing-data.json'
+          fail-fast: true
+
+      - name: Verify historical data used
+        run: |
+          echo "Matrix: ${{ steps.split-history.outputs.matrix }}"
+          # Should still produce valid output
+          echo "${{ steps.split-history.outputs.matrix }}" | jq empty
+
+      - name: Test dry-run fail-fast
+        id: split-fail
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: '**/nonexistent/*.test.ts'
+          runner-count: 2
+          fail-fast: true
+        continue-on-error: true
+
+      - name: Verify fail-fast behavior
+        run: |
+          # Should fail when no tests found and fail-fast=true
+          if [ "${{ steps.split-fail.outcome }}" != "failure" ]; then
+            echo "Expected failure but got success"
+            exit 1
+          fi
+
+      - name: Test fail-fast false
+        id: split-no-fail
+        uses: ./
+        with:
+          upload-timing-artifact: false
+          test-glob: '**/nonexistent/*.test.ts'
+          runner-count: 2
+          fail-fast: false
+
+      - name: Verify no-fail behavior
+        run: |
+          # Should succeed even with no tests when fail-fast=false
+          RUNNER_COUNT=$(echo "${{ steps.split-no-fail.outputs.runner-count }}" | jq -r .)
+          test "$RUNNER_COUNT" -eq 2
