@@ -1,0 +1,93 @@
+name: "Smart Test Splitter"
+description: "Intelligently split test files across parallel CI runners to minimize total CI time"
+author: "smart-test-splitter contributors"
+
+branding:
+  icon: "zap"
+  color: "purple"
+
+inputs:
+  test-glob:
+    description: "Glob pattern to find test files (e.g., '**/*.test.ts', '**/*_test.go', '**/test_*.py')"
+    required: true
+    default: "**/*.test.{js,ts,tsx,jsx,py,go,rs}"
+
+  runner-count:
+    description: "Number of parallel CI runners to split tests across"
+    required: true
+    default: "4"
+
+  historical-data-path:
+    description: "Path to historical timing data JSON file (downloaded from artifacts or committed)"
+    required: false
+    default: ""
+
+  fail-fast:
+    description: "Fail the action if test splitting cannot be performed (e.g., no test files found)"
+    required: false
+    default: "true"
+
+  test-framework:
+    description: "Test framework to optimize for (auto-detected if not specified)"
+    required: false
+    default: "auto"
+    # Options: auto, jest, vitest, playwright, cypress, pytest, go-test, cargo-test
+
+  flaky-tests:
+    description: "Comma-separated list of test files suspected to be flaky (run on separate runner)"
+    required: false
+    default: ""
+
+  min-duration-ms:
+    description: "Minimum estimated duration in ms for a test file (used for heuristics)"
+    required: false
+    default: "100"
+
+  max-duration-ms:
+    description: "Maximum estimated duration cap in ms for a test file (used for heuristics)"
+    required: false
+    default: "300000"
+
+  cache-key:
+    description: "Cache key for historical timing data (enables cross-run caching)"
+    required: false
+    default: ""
+
+  upload-timing-artifact:
+    description: "Upload timing data as artifact for future runs"
+    required: false
+    default: "true"
+
+  timing-artifact-name:
+    description: "Name of the timing artifact"
+    required: false
+    default: "test-timing-data"
+
+outputs:
+  matrix:
+    description: "JSON matrix for strategy.matrix consumption (array of {runner: number, tests: string[]})"
+    value: ${{ steps.split.outputs.matrix }}
+
+  runner-tests:
+    description: "JSON object mapping runner index to array of test files"
+    value: ${{ steps.split.outputs.runner-tests }}
+
+  runner-count:
+    description: "Actual number of runners used (may be less than requested if few test files)"
+    value: ${{ steps.split.outputs.runner-count }}
+
+  total-estimated-duration-ms:
+    description: "Total estimated test duration across all runners"
+    value: ${{ steps.split.outputs.total-estimated-duration-ms }}
+
+  max-runner-duration-ms:
+    description: "Estimated duration of the slowest runner (bottleneck)"
+    value: ${{ steps.split.outputs.max-runner-duration-ms }}
+
+  timing-data-path:
+    description: "Path to generated timing data file for upload"
+    value: ${{ steps.split.outputs.timing-data-path }}
+
+runs:
+  using: "node20"
+  main: "dist/index.js"
