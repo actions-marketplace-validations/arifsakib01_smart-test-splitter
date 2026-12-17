@@ -4,8 +4,6 @@
 
 **Balance test files across parallel CI runners using timing history and the Longest Processing Time (LPT) algorithm.** Smart Test Splitter is an open-source GitHub Action and local planning CLI. It emits a GitHub Actions matrix so your workflow can run shards in parallel.
 
-> Before publishing, replace the `OWNER/REPOSITORY` badge URLs with the actual repository coordinates.
-
 ## Features
 
 | Feature             | Details                                                            |
