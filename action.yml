@@ -56,7 +56,7 @@ inputs:
     }
   github-token:
     {
-      description: Optional token with actions:read permission for previous-run artifact lookup.,
+      description: Optional token for previous-run artifact lookup (requires Actions read permission).
       required: false,
       default: '',
     }
