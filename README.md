@@ -1,6 +1,6 @@
 # Smart Test Splitter
 
-[![Test](https://github.com/OWNER/REPOSITORY/actions/workflows/test.yml/badge.svg)](https://github.com/OWNER/REPOSITORY/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Test](https://github.com/arifsakib01/smart-test-splitter/actions/workflows/test.yml/badge.svg)](https://github.com/arifsakib01/smart-test-splitter/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Balance test files across parallel CI runners using timing history and the Longest Processing Time (LPT) algorithm.** Smart Test Splitter is an open-source GitHub Action and local planning CLI. It emits a GitHub Actions matrix so your workflow can run shards in parallel.
 
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - id: split
-        uses: OWNER/smart-test-splitter@v1
+        uses: arifsakib01/smart-test-splitter@v1.0.0
         with:
           runner-count: 4
           test-framework: auto
@@ -54,7 +54,7 @@ jobs:
       - run: npx jest --runInBand ${{ join(matrix.tests, ' ') }}
 ```
 
-Replace `OWNER/smart-test-splitter@v1` with the published repository. Choose the runner command that matches your framework; Go and Cargo generally run package-level suites rather than individual test files, so they may need a project-specific command.
+Choose the runner command that matches your framework; Go and Cargo generally run package-level suites rather than individual test files, so they may need a project-specific command.
 
 ## Inputs and outputs
 
